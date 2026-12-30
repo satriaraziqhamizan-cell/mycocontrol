@@ -381,7 +381,6 @@ export function DashboardShell({
 
         <footer className="border-t border-[#E4E0D8] px-4 sm:px-6 lg:px-8 py-4 text-xs text-[#5A635C] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
           <span>MYCOCONTROL · MYCOPLAST</span>
-          <span>Prototipe penelitian, belum tervalidasi</span>
         </footer>
       </div>
     </div>

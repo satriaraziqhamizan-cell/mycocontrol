@@ -446,9 +446,6 @@ export function LandingPage({
               Turning Agricultural Waste into Sustainable Packaging
             </p>
           </div>
-          <p className="text-xs font-medium text-[#8B6239]">
-            Prototipe penelitian, belum tervalidasi
-          </p>
         </div>
       </footer>
     </div>
