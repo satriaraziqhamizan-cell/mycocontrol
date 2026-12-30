@@ -1,0 +1,135 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "devices": {
+      ".read": "auth != null",
+      "$deviceId": {
+        ".read": "auth != null",
+
+        "sensors": {
+          ".write": "auth != null && auth.token.email_verified === true && root.child('users').child(auth.uid).child('role').val() === 'device' && root.child('users').child(auth.uid).child('device_id').val() === $deviceId",
+          ".validate": "newData.hasChildren(['device_id', 'timestamp']) && newData.child('device_id').isString() && newData.child('device_id').val() === $deviceId && newData.child('timestamp').isString() && newData.child('timestamp').val().length <= 40",
+          "temperature": {
+            ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 100"
+          },
+          "humidity": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+          },
+          "substrate_temperature": {
+            ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 100"
+          },
+          "fan_status": {
+            ".validate": "newData.isBoolean()"
+          },
+          "humidifier_status": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+
+        "actuators": {
+          ".write": "auth != null && auth.token.email_verified === true && root.child('users').child(auth.uid).child('role').val() === 'device' && root.child('users').child(auth.uid).child('device_id').val() === $deviceId",
+          ".validate": "newData.hasChildren(['fan_status', 'humidifier_status']) && newData.child('fan_status').isBoolean() && newData.child('humidifier_status').isBoolean()",
+          "updated_at": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          }
+        },
+
+        "status": {
+          ".write": "auth != null && auth.token.email_verified === true && root.child('users').child(auth.uid).child('role').val() === 'device' && root.child('users').child(auth.uid).child('device_id').val() === $deviceId",
+          ".validate": "newData.hasChildren(['online', 'last_seen']) && newData.child('online').isBoolean() && newData.child('last_seen').isNumber() && newData.child('last_seen').val() === now"
+        },
+
+        "metadata": {
+          ".write": "auth != null && auth.token.email_verified === true && root.child('users').child(auth.uid).child('role').val() === 'admin'"
+        },
+
+        "active_batch_ids": {
+          ".write": "auth != null && auth.token.email_verified === true && (root.child('users').child(auth.uid).child('role').val() === 'admin' || root.child('users').child(auth.uid).child('role').val() === 'peneliti')",
+          "$batchId": {
+            ".validate": "newData.isBoolean()"
+          }
+        },
+
+        "history": {
+          ".indexOn": ["timestamp"],
+          "$recordId": {
+            ".write": "auth != null && auth.token.email_verified === true && ((root.child('users').child(auth.uid).child('role').val() === 'device' && root.child('users').child(auth.uid).child('device_id').val() === $deviceId && !data.exists() && newData.exists()) || (root.child('users').child(auth.uid).child('role').val() === 'admin' && !newData.exists()))",
+            ".validate": "newData.hasChildren(['device_id', 'timestamp']) && newData.child('device_id').isString() && newData.child('device_id').val() === $deviceId && newData.child('timestamp').isString() && newData.child('timestamp').val().length <= 40",
+            "temperature": {
+              ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 100"
+            },
+            "humidity": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            },
+            "substrate_temperature": {
+              ".validate": "newData.isNumber() && newData.val() >= -20 && newData.val() <= 100"
+            },
+            "fan_status": {
+              ".validate": "newData.isBoolean()"
+            },
+            "humidifier_status": {
+              ".validate": "newData.isBoolean()"
+            }
+          }
+        }
+      }
+    },
+
+    "batches": {
+      ".read": "auth != null",
+      "$batchId": {
+        ".write": "auth != null && auth.token.email_verified === true && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (root.child('users').child(auth.uid).child('role').val() === 'peneliti' && newData.exists()))",
+        ".validate": "newData.hasChildren(['code', 'formula', 'species', 'start_at', 'status']) && newData.child('code').isString() && newData.child('code').val().length <= 64 && newData.child('formula').isString() && (newData.child('formula').val() === 'Formula A' || newData.child('formula').val() === 'Formula B' || newData.child('formula').val() === 'Formula C') && newData.child('species').isString() && newData.child('species').val().length <= 120 && newData.child('start_at').isString() && newData.child('status').isString()",
+        "observations": {
+          "$obsId": {
+            ".write": "auth != null && auth.token.email_verified === true && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (root.child('users').child(auth.uid).child('role').val() === 'peneliti' && newData.exists()))",
+            ".validate": "newData.hasChildren(['date', 'note', 'author', 'created_at']) && newData.child('date').isString() && newData.child('note').isString() && newData.child('note').val().length <= 1500 && newData.child('author').isString() && newData.child('author').val().length <= 120 && !newData.child('email').exists() && !newData.child('photo_url').exists()"
+          }
+        }
+      }
+    },
+
+    "batch_photos": {
+      "$batchId": {
+        ".read": "auth != null",
+        "$obsId": {
+          ".write": "auth != null && auth.token.email_verified === true && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (root.child('users').child(auth.uid).child('role').val() === 'peneliti' && newData.exists()))",
+          ".validate": "newData.isString() && newData.val().beginsWith('data:image/jpeg;base64,') && newData.val().length <= 400000"
+        }
+      }
+    },
+
+    "material_tests": {
+      ".read": "auth != null",
+      "$testId": {
+        ".write": "auth != null && auth.token.email_verified === true && (root.child('users').child(auth.uid).child('role').val() === 'admin' || (root.child('users').child(auth.uid).child('role').val() === 'peneliti' && newData.exists()))",
+        ".validate": "newData.hasChildren(['batch_id', 'formula', 'test_date']) && newData.child('batch_id').isString() && (newData.child('formula').val() === 'Formula A' || newData.child('formula').val() === 'Formula B' || newData.child('formula').val() === 'Formula C') && newData.child('test_date').isString() && !newData.child('email').exists()"
+      }
+    },
+
+    "settings": {
+      ".read": "auth != null",
+      "thresholds": {
+        "$thresholdId": {
+          ".write": "auth != null && auth.token.email_verified === true && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+          ".validate": "newData.hasChildren(['scope_type', 'scope_id', 'scope_label']) && (newData.child('scope_type').val() === 'species' || newData.child('scope_type').val() === 'batch')"
+        }
+      },
+      "offline_timeout_seconds": {
+        ".write": "auth != null && auth.token.email_verified === true && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+        ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 86400"
+      }
+    },
+
+    "users": {
+      ".read": "auth != null && auth.token.email_verified === true && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.token.email_verified === true && root.child('users').child(auth.uid).child('role').val() === 'admin'))",
+        ".write": "auth != null && ((auth.token.email_verified === true && root.child('users').child(auth.uid).child('role').val() === 'admin') || (auth.uid === $uid && ((!data.exists() && newData.child('role').val() === 'tamu' && !newData.child('device_id').exists()) || (data.exists() && newData.child('role').val() === data.child('role').val() && newData.child('createdAt').val() === data.child('createdAt').val() && (!newData.child('device_id').exists() || newData.child('device_id').val() === data.child('device_id').val())))))",
+        ".validate": "newData.hasChildren(['displayName', 'role', 'createdAt']) && newData.child('displayName').isString() && newData.child('displayName').val().length >= 1 && newData.child('displayName').val().length <= 120 && (newData.child('role').val() === 'admin' || newData.child('role').val() === 'peneliti' || newData.child('role').val() === 'tamu' || newData.child('role').val() === 'device') && newData.child('createdAt').isString() && !newData.child('email').exists() && (newData.child('role').val() !== 'device' || (newData.child('device_id').isString() && newData.child('device_id').val().length >= 1 && newData.child('device_id').val().length <= 64))"
+      }
+    }
+  }
+}

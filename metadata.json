@@ -1,0 +1,6 @@
+{
+  "name": "MYCOCONTROL — MYCOPLAST",
+  "description": "Platform pemantauan inkubasi miselium, pengelolaan batch produksi, dan pengujian material kemasan berkelanjutan MYCOPLAST berbasis Firebase dan ESP32.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
